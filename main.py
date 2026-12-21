@@ -1,12 +1,16 @@
+
 """
 main.py - Week 11: the home page. Register and log in here.
 
 Run it:  streamlit run main.py
 """
 
+from pathlib import Path
+
 import streamlit as st
 
 from app_model.db import connect_database
+from app_model.records import load_csv
 from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
@@ -16,6 +20,18 @@ init_session()
 
 conn = connect_database()
 create_user_table(conn)
+
+# Load the COVID data if the records table does not exist yet.
+cur = conn.cursor()
+cur.execute(
+    "SELECT name FROM sqlite_master WHERE type='table' AND name='records'"
+)
+if cur.fetchone() is None:
+    csv_file = Path(__file__).parent / "DATA" / "raw.csv"
+    if csv_file.exists():
+        load_csv(conn, csv_file)
+    else:
+        st.error("DATA/raw.csv was not found. The COVID data could not be loaded.")
 
 st.title("COVID Insights")
 if st.session_state["logged_in"]:
@@ -36,7 +52,7 @@ else:
             ok, message = login_user(conn, username, password)
             if ok:
                 user = get_user(conn, username.strip())
-                log_in(user[1], user[3])          # the username and role stored in the database
+                log_in(user[1], user[3])
                 st.rerun()
             else:
                 st.error(message)
