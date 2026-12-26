@@ -84,7 +84,7 @@ class FakeClient:
     """Pretends to be the AI client and remembers what it was sent."""
 
     def __init__(self):
-        self.sent = None
+        self.sent = []
         self.chat = self
         self.completions = self
 

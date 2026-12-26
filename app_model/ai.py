@@ -7,13 +7,15 @@ Only the settings below change.
 """
 
 from openai import OpenAI, OpenAIError
+from openai.types.chat import ChatCompletionMessageParam
 
 # ---- Settings ------------------------------------------------------------------
 AI_PROVIDER = "groq"            # "groq" or "openai"
 AI_SETTINGS = {
     "groq": {"base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
-    "openai": {"base_url": None,                              "model": "gpt-4o-mini"},
+    "openai": {"base_url": None, "model": "gpt-4o-mini"},
 }
+
 # Model names change over time. If you get a "model not found" error, look at the
 # provider's current model list and paste a current name into "model" above.
 
@@ -38,7 +40,7 @@ def build_data_summary(df, sample_rows=5):
         lines.append(numbers.describe().loc[["count", "mean", "min", "max"]].round(2).to_string())
 
     for column in df.select_dtypes(exclude="number").columns:
-        if 1 < df[column].nunique() <= 20:                       # a short list of categories
+        if 1 < df[column].nunique() <= 20:
             counts = df[column].value_counts().head(10)
             lines.append(f"Rows per {column}: " + ", ".join(f"{k}: {v}" for k, v in counts.items()))
 
@@ -57,18 +59,19 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
     """Ask one question about the data. Returns the answer as text.
 
     history: the earlier chat, a list of {"role": ..., "content": ...} dictionaries.
-    client:  can be passed in for testing, so no real network call is made.
+    client: can be passed in for testing, so no real network call is made.
     """
     if client is None:
         if not api_key:
             return "No API key found. See the Ask AI page for how to add one."
         client = make_client(api_key)
 
-    messages = [
+    messages: list[ChatCompletionMessageParam] = [
         {"role": "system", "content": SYSTEM_PROMPT},
         {"role": "system", "content": build_data_summary(df)},
     ]
-    messages += history or []
+
+    messages.extend(history or [])
     messages.append({"role": "user", "content": question})
 
     try:
@@ -79,4 +82,5 @@ def ask_ai(question, df, api_key=None, history=None, client=None):
         )
     except OpenAIError as error:
         return f"The AI service returned an error: {error}"
-    return response.choices[0].message.content
+
+    return response.choices[0].message.content or ""
