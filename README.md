@@ -76,6 +76,23 @@ python load_data.py
 streamlit run main.py
 ```
 
+## Application Screenshots
+
+### Login Page
+![Login Page](Screenshots/screenshot%201%20LOGIN.png)
+
+### Data Page
+![Data Page](Screenshots/screenshot%202%20DATA.png)
+
+### Dashboard
+![Dashboard](Screenshots/screenshot%203%20DASHBOARD.png)
+
+### Manage Records
+![Manage Records](Screenshots/screenshot%204%20MANAGE.png)
+
+### Ask AI
+![Ask AI](Screenshots/screenshot%205%20ASK%20AI.png)
+
 ## Configuration
 
 To use the AI assistant, add an API key to `.streamlit/secrets.toml`:
